@@ -50,6 +50,15 @@ function HomeContent() {
     // Use artistId (the Spotify ID) as a property so we can spot
     // duplicate-artist analyses too.
     track("spotify_url_submitted", { artistId });
+    // Also log to KV so the daily ops digest can report URL entries
+    // without needing Vercel Analytics API access. Fire-and-forget —
+    // never block the user's navigation on a telemetry write.
+    fetch("/api/ops/log-url-entry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ artistId }),
+      keepalive: true,
+    }).catch(() => {});
 
     setLoading(true);
     setLoadingStep(0);
